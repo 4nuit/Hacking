@@ -1,0 +1,26 @@
+---
+v2:
+  metadata:
+    title: "<CLUSTER> with OpenOnDemand"
+    url: "https://<SITE>"
+  login:
+    host: "<FRONT_NODE>"
+
+  job:
+    adapter: "slurm"
+    bin: "/usr/bin"
+    conf: "/etc/slurm/slurm.conf"
+
+  batch_connect:
+    basic:
+      script_wrapper: |
+        %s
+      set_host: "host=$(hostname -A | awk '{print $1}')"
+    vnc:
+      # websockify by pip3 is in /usr/local/bin
+      script_wrapper: |
+        module purge
+        export PATH="/opt/TurboVNC/bin:$PATH"
+        export WEBSOCKIFY_CMD="/usr/bin/websockify"
+        %s
+      set_host: "host=$(hostname -A | awk '{print $1}')"

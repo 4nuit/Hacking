@@ -1,0 +1,17 @@
+<% if cluster =~ /<CLUSTER>/ -%>
+---
+batch_connect:
+  template: "basic"
+  conn_params:
+    - jupyter_api
+
+script:
+  native:
+    - "--account=<%= Etc.getpwuid(Process.uid).name %>"
+    - "--partition=debug"
+    - "--qos=normal"
+    - "--nodes=1"
+    - "--ntasks=1"
+    - "--cpus-per-task=<%= [num_cores.to_i, 4].min %>"
+
+<% end -%>
