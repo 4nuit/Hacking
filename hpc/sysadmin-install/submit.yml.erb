@@ -2,6 +2,8 @@
 ---
 batch_connect:
   template: "basic"
+  min_port: 20000
+  max_port: 30000
   conn_params:
     - jupyter_api
 
@@ -13,5 +15,6 @@ script:
     - "--nodes=1"
     - "--ntasks=1"
     - "--cpus-per-task=<%= [num_cores.to_i, 4].min %>"
+    - "--MEM=150M"
 
 <% end -%>
