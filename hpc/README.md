@@ -252,10 +252,7 @@ for group in $(id --groups); do beegfs-ctl --getquota --gid "$group"; done
 # Spack
 
 ## Venv
-spack env create my-hpc-env
-spack env activate my-hpc-env
-spack env deactivate my-hpc-env
-spack env rm my-hpc-env
+spack env <create|activate|deactivate|rm> my-hpc-env
 
 ## Find installed and new packages
 spack find -l # installed globally
@@ -285,6 +282,7 @@ spack config get # spack.yaml, spack.lock
 spack config add config:build_stage:$HOME/spack-stage
 spack clean -s
 spack clean -d
+spack gc
 ```
 
 #### User

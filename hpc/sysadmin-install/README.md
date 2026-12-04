@@ -247,3 +247,12 @@ spack -e jupyter-min spec -lI
 ## Install using available binary-cache packages when possible
 spack -e jupyter-min install --use-cache
 ```
+
+```bash
+# Clean and update module list
+spack find -lv
+spack gc
+spack module lmod refresh --delete-tree
+# $LMOD_DIR -o spider
+```
+
