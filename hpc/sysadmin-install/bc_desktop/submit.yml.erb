@@ -1,0 +1,26 @@
+---
+<% if cluster =~ /<CLUSTER>/ -%>
+
+batch_connect:
+  template: vnc
+
+  min_port: 20000
+  max_port: 30000
+
+  before_script: |
+    runtime_dir=$(mktemp -d "${TMPDIR:-/tmp}/xdg-runtime-${USER}.XXXXXX")
+    chmod 700 "$runtime_dir"
+    export XDG_RUNTIME_DIR="$runtime_dir"
+    unset DBUS_SESSION_BUS_ADDRESS DBUS_SYSTEM_BUS_ADDRESS
+    eval "$(dbus-launch --sh-syntax)"
+
+script:
+  native:
+    - "--account=<%= Etc.getpwuid(Process.uid).name %>"
+    - "--partition=debug"
+    - "--qos=normal"
+    - "--nodes=1"
+    - "--ntasks=1"
+    - "--mem=<%= [memory_gb.to_i, 3].min %>G"
+
+<% end -%>

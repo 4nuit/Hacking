@@ -1,0 +1,58 @@
+---
+cluster:
+  - "<CLUSTER>"
+
+form:
+  - working_dir
+  - bc_vnc_idle
+  - desktop
+  - bc_account
+  - bc_num_hours
+  - bc_num_slots
+  - node_type
+  - memory_gb # Create a custom attribute for submit.yml.erb
+  - bc_queue
+  - bc_vnc_resolution
+  - bc_email_on_started
+
+attributes:
+  desktop:
+    label: "Desktop Environment"
+    widget: select
+    value: "xfce" # defaults to XFCE
+    options:
+      - "gnome"
+      - "kde"
+      - "mate"
+      - "xfce"
+  bc_vnc_idle: 0
+  bc_vnc_resolution:
+    required: true
+  node_type: null
+
+
+  working_dir:
+    widget: "path_selector"
+    label: "Root Directory"
+    show_hidden: false
+    show_files: false   # Only display directories
+    help: "Select your project directory; defaults to $HOME"
+  num_cores:
+    widget: "number_field"
+    label: "Number of cores"
+    value: 1
+    help: |
+      Number of cores on node type. Minimums and maximums will change
+      depending on the choice of node type and cluster.
+    min: 1
+    max: 4
+    step: 1
+  memory_gb: # Details for the form
+    widget: "number_field"
+    label: "Memory per node (Go)"
+    value: 1
+    min: 1
+    max: 3
+    step: 1
+    help: |
+      Quantity of RAM allocated for the job. 
