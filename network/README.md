@@ -848,8 +848,15 @@ ldapsearch -x -LLL -H ldaps://<ldapsX>.<site>.<tld> -D "uid=$USER,ou=people,ou=<
 ## Creating a Directory Service Account named Mail
 export SEARCH=<...>
 ldapsearch -x -LLL -H ldaps://<ldapsX>.<site>.<tld> -D "cn=Mail,ou=dsa,ou=<Cluster>,dc=<site>,dc=<tld>" -W -b "uid=$SEARCH,ou=people,ou=<lab>,dc=<site>,dc=<tld>" mail
+```
 
-ldapsearch -x -LLL -H ldaps://<ldapsX>.<site>.<tld> -D "cn=Mail,ou=dsa,ou=<Cluster>,dc=<site>,dc=<tld>" -W -b "uid=$SEARCH,ou=people,ou=<lab>,dc=<site>,dc=<tld>" (objectClass=inetOrgPerson)
+- [LDAP Filters cheatsheet](https://gist.github.com/jonlabelle/0f8ec20c2474084325a89bc5362008a7)
+
+```bash
+## -b search
+## Filtering mail on everyone
+
+ldapsearch -x -LLL -H ldaps://<ldapsX>.<site>.<tld> -D "cn=Mail,ou=dsa,ou=<Cluster>,dc=<site>,dc=<tld>" -W -b "dc=<site>,dc=<tld>" "(&(objectClass=inetOrgPerson))" mail
 ```
 
 ```bash

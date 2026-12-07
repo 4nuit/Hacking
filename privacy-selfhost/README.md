@@ -51,8 +51,9 @@ pass otp acc -c
 
 ### Git
 
-- https://docs.github.com/en/authentication/keeping-your-account-and-data-secure/removing-sensitive-data-from-a-repository
 - https://github.com/newren/git-filter-repo
+- https://blog.gitguardian.com/demystifying-github-cached-views-the-hidden-danger/
+- https://docs.github.com/en/authentication/keeping-your-account-and-data-secure/removing-sensitive-data-from-a-repository
 
 ```bash
 git reflog expire --expire=now --all
