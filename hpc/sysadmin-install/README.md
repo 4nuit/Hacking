@@ -1,5 +1,6 @@
 # Install and configuration
 
+- https://confs.imirhil.fr/20170513_root66_securite-admin-sys.pdf
 - https://osc.github.io/ood-documentation/latest/installation.html
 
 ```bash
@@ -7,7 +8,7 @@
 apt install -y make gcc binutils build-essential zlibg1-dev ldap-utils libbz2-dev libssl-dev pkgconf
 ```
 
-## All nodes
+## All nodes 
 
 ### NFS (+ Munge/Slurmd, SSSD)
 
@@ -24,6 +25,21 @@ for IP in X.Y.Z.188 X.Y.Z.187; do   firewall-cmd --permanent     --add-rich-rule
 
 ### /etc/fstab of compute node and ood frontal node
 X.Y.Z.189:/home /obs nfs4 rw,vers=4.0,hard,_netdev,nofail 0 0
+```
+
+### Network
+
+```bash
+vim /etc/sshd/config
+# PermitRootLogin prohibit_password | no
+# Ciphers chacha20-poly1305@openssh.com | KexAlgorithms curve25519-sha256@libssh.com 
+# MACs umac128-etm@openssh.com
+
+sysctl -w net.ipv4.conf.default.rp_filter=1
+sysctl -w net.ipv4.conf.all.accept_redirects=0
+sysctl -w net.ipv4.conf.all.secure_redirects=0
+
+firewall-cmd # add only necessary ports / zone & reload
 ```
 
 ### Front/Mgmt node
@@ -85,6 +101,19 @@ systemctl start slurmctld
 ### Slurmd: --with-bpf ()
 firewall-cmd --add-port=6818/tcp --permanent
 systemctl start slurmd # + other nodes
+
+## /etc/slurm/cluster.d/slurm.conf
+#ClusterName=
+#ControlMachine=
+#SlurmUSer=
+#SlurmctldPort=
+# Timing, Jobs Priority, Accounting, Logging options
+# Compute Nodes
+# Nodename=node00XX,node00[50-55],..., Procs= Sockets= CoresPerSocket= ThreadsPerCore= RealMemory= State=UNKNOWN
+# PartitionName=DEFAULT Nodes=ALL Default=NO MazTime=15-0 State=UP OverSubscribe=FORCE:1 PreemptMode=suspend
+# PartitionName=hi PriorityTier=2 AllowQos=cluster_hi
+# PartitionName=def PriorityTier=1 AllowQos=cluster_def
+# PartitionName=low PriorityTier=0 AllowQos=cluster_low, MaxTime=Infinite
 ```
 
 ### User node (Open On Demand)
@@ -120,6 +149,21 @@ sssctl user-show <LDAP REMOTE USER>
 getent passwd <LDAP REMOTE USER>
 ```
 
+#### Hardening
+
+```bash
+vim /etc/apache2/conf-available/security.conf
+## ServerTokens Prod
+## ServerSignature Off
+## Options -Indexes
+
+## Header set X-Content-Type-Options: "nosniff"
+## Header set X-Frame-Options "DENY"
+## Header set X-XSS-Protection "1; mode=block"
+## Header set Content-Security-Policy "default-src 'none'; style-src 'self'; script-src 'self'; img-src 'self'; frame-ancestors 'self';"
+
+a2dismod status && systemctl apache2 restart
+``` 
 
 ## Add accounts on the front node
 

@@ -220,19 +220,6 @@ sreport -M <cluster> -t hours cluster AccountUtilizationByUser Accounts=<support
 sacctmgr <add|modify|delete> qos
 sacctmgr show qos format=Name%30,Priority,MaxWall,MaxTRESPerJob,MaxTRESPerUser,MaxJobsPerUser,Flags
 
-## /etc/slurm/cluster.d/slurm.conf
-#ClusterName=
-#ControlMachine=
-#SlurmUSer=
-#SlurmctldPort=
-# Timing, Jobs Priority, Accounting, Logging options
-# Compute Nodes
-# Nodename=node00XX,node00[50-55],..., Procs= Sockets= CoresPerSocket= ThreadsPerCore= RealMemory= State=UNKNOWN
-# PartitionName=DEFAULT Nodes=ALL Default=NO MazTime=15-0 State=UP OverSubscribe=FORCE:1 PreemptMode=suspend
-# PartitionName=hi PriorityTier=2 AllowQos=cluster_hi
-# PartitionName=def PriorityTier=1 AllowQos=cluster_def
-# PartitionName=low PriorityTier=0 AllowQos=cluster_low, MaxTime=Infinite
-
 scontrol reconfigure
 ```
 
