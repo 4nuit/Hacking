@@ -828,30 +828,6 @@ httpd.serve_forever()
 - https://www-sop.inria.fr/members/Laurent.Mirtain/ldap-livre.html
 - https://en.wikipedia.org/wiki/Lightweight_Directory_Access_Protocol
 
-#### Filters
-
-```yml
-connectors:
-	- type: ldap
-	  id: ldap
-	  name: LDAP
-	  config:
-			host: ldapsX.site.tld:636
-			insecureSkipVerify: false
-			bindDN: cn=Titan,ou=dsa,ou=Cluster,dc=site,dc=tld
-			bindPW: 
-			userSearch:
-				baseDN: dc=site,dc=tld
-				filter: "(objectClass=inetOrgPerson)"
-				username: uid
-				idAttr: uid
-				emailAttr: mail
-				nameAttr: cn
-				preferredUsernameAttr:uid
-				#filter: "(objectClass=posixAccount)"
-	
-```
-
 #### Tools
 
 - https://www.openldap.org/
@@ -872,6 +848,8 @@ ldapsearch -x -LLL -H ldaps://<ldapsX>.<site>.<tld> -D "uid=$USER,ou=people,ou=<
 ## Creating a Directory Service Account named Mail
 export SEARCH=<...>
 ldapsearch -x -LLL -H ldaps://<ldapsX>.<site>.<tld> -D "cn=Mail,ou=dsa,ou=<Cluster>,dc=<site>,dc=<tld>" -W -b "uid=$SEARCH,ou=people,ou=<lab>,dc=<site>,dc=<tld>" mail
+
+ldapsearch -x -LLL -H ldaps://<ldapsX>.<site>.<tld> -D "cn=Mail,ou=dsa,ou=<Cluster>,dc=<site>,dc=<tld>" -W -b "uid=$SEARCH,ou=people,ou=<lab>,dc=<site>,dc=<tld>" (objectClass=inetOrgPerson)
 ```
 
 ```bash

@@ -1,5 +1,6 @@
 # Install and configuration
 
+- https://dexidp.io/docs/connectors/
 - https://confs.imirhil.fr/20170513_root66_securite-admin-sys.pdf
 - https://osc.github.io/ood-documentation/latest/installation.html
 
@@ -27,7 +28,7 @@ for IP in X.Y.Z.188 X.Y.Z.187; do   firewall-cmd --permanent     --add-rich-rule
 X.Y.Z.189:/home /obs nfs4 rw,vers=4.0,hard,_netdev,nofail 0 0
 ```
 
-### Network
+### Network Hardening
 
 ```bash
 vim /etc/sshd/config
@@ -47,6 +48,8 @@ firewall-cmd # add only necessary ports / zone & reload
 - https://slurm.schedmd.com/quickstart_admin.html
 - https://sssd.io/docs/quick-start.html#quick-start-ldap
 - https://wiki.debian.org/NFSServerSetup
+
+#### Slurm
 
 ```bash
 apt install -y libmariadb-dev libmariadb-dev-compat
@@ -95,6 +98,25 @@ scp /etc/slurm/slurm.conf root@compute_node:/etc/slurm/slurm.conf # + other node
 systemctl start slurmctld
 ```
 
+#### SSSD config for LDAP
+
+```bash
+sudo openssl req -x509 -newkey rsa:2048 -nodes -days 365 -keyout /etc/ssl/ood/ood.key -out /etc/ssl/ood/ood.crt -subj "/CN=front_vm.site.tld" -addext "subjectAltName=DNS:front_vm.site.tld"
+
+sudo cp /etc/ssl/ood/ood.crt /usr/local/share/ca-certificates/ood.crt
+sudo scp /etc/ssl/certs/ca-certificates.crt root@node:/etc/ssl/certs/ca-certificates.crt # + other nodes
+sudo update-ca-certificates # same
+
+#### /etc/sssd/sssd.conf
+sudo scp /etc/sssd/sssd.conf root@node:/etc/sssd/sssd.conf # + other nodes
+systemctl enable --now sssd
+
+sssctl config-check
+sssctl domain-status <site.tld>
+sssctl user-show <LDAP REMOTE USER>
+getent passwd <LDAP REMOTE USER>
+```
+
 ### Compute node
 
 ```bash
@@ -118,38 +140,51 @@ systemctl start slurmd # + other nodes
 
 ### User node (Open On Demand)
 
+- https://dexidp.io/docs/connectors/ldap/
+
 ```bash
 apt install -y on-demand
 
-#### /etc/ood/config/clusters.d/cluster.yml
-#### /etc/ood/config/ood_portal.yml
+vim /etc/ood/config/clusters.d/cluster.yml
+vim /etc/ood/config/ood_portal.yml
+
+## FW for Apache + Dex
 firewall-cmd --zone=public --add-port=80/tcp --permanent
 firewall-cmd --zone=public --add-port=443/tcp --permanent
 firewall-cmd --zone=public --add-port=5554/tcp --permanent
 
 chmod 755 /etc/ood/config
 
+/opt/ood/ood-portal-generator/sbin/update_ood_portal
 systemctl restart ondemand-dex.service
 systemctl reload apache2
+``` 
 
-### SSSD config
-sudo openssl req -x509 -newkey rsa:2048 -nodes -days 365 -keyout /etc/ssl/ood/ood.key -out /etc/ssl/ood/ood.crt -subj "/CN=front_vm.site.tld" -addext "subjectAltName=DNS:front_vm.site.tld"
+#### Dex (OpenID connect) + LDAP
 
-sudo cp /etc/ssl/ood/ood.crt /usr/local/share/ca-certificates/ood.crt
-sudo scp /etc/ssl/certs/ca-certificates.crt root@node:/etc/ssl/certs/ca-certificates.crt # + other nodes
-sudo update-ca-certificates # same
-
-#### /etc/sssd/sssd.conf
-sudo scp /etc/sssd/sssd.conf root@node:/etc/sssd/sssd.conf # + other nodes
-systemctl enable --now sssd
-
-sssctl config-check
-sssctl domain-status <site.tld>
-sssctl user-show <LDAP REMOTE USER>
-getent passwd <LDAP REMOTE USER>
+```yml
+#### /etc/ood/config/ood_portal.yml
+connectors:
+	- type: ldap
+	  id: ldap
+	  name: LDAP
+	  config:
+			host: ldapsX.site.tld:636
+			insecureSkipVerify: false
+			bindDN: cn=Titan,ou=dsa,ou=Cluster,dc=site,dc=tld
+			bindPW: 
+			userSearch:
+				baseDN: dc=site,dc=tld
+				filter: "(objectClass=inetOrgPerson)"
+				username: uid
+				idAttr: uid
+				emailAttr: mail
+				nameAttr: cn
+				preferredUsernameAttr:uid
+				#filter: "(objectClass=posixAccount)"
 ```
 
-#### Hardening
+#### Apache Hardening
 
 ```bash
 vim /etc/apache2/conf-available/security.conf
@@ -231,6 +266,7 @@ echo -ne 'module_file_dir: "/home/<CLUSTER_ACCT>/ood/modules' > /etc/ood/config/
 
 - https://openondemand.connectci.org/appverse
 - https://github.com/OSC/bc_osc_jupyter.git
+- https://osc.github.io/ood-documentation/latest/how-tos/app-development/interactive/setup/enable-reverse-proxy.html
 - [cluster.yml](./cluster.yaml)
 - [jupyter - submit.yml.erb](./submit.yml.erb)
 
@@ -250,7 +286,7 @@ vim /etc/ood/config/clusters.d/<CLUSTER>.yml
 ## clone bc_osc_jupyter in /var/www/ood/apps/sys
 vim /var/www/ood/apps/sys/bc_osc_jupyter/submit.yml.erb
 
-## Add node redirection for jupyter
+## Reverse Proxy: Add node redirection for jupyter
 vim cat /etc/ood/config/ood_portal.yml | grep -C 2 uri
 #host_regex: '[\w.-]+\.<SITE>\.<TLD>'
 #node_uri: '/node'
