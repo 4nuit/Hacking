@@ -11,21 +11,31 @@ apt install -y make gcc binutils build-essential zlibg1-dev ldap-utils libbz2-de
 
 ## All nodes 
 
-### NFS (+ Munge/Slurmd, SSSD)
+### NFS Client (+ Munge/Slurmd, SSSD)
+
 
 ```bash
-apt install -y nfs-kernel-server # front/management node
-apt install -y nfs-common # other nodes
+# Dront/Management node
+apt install -y nfs-kernel-server
 
-sudo su
 ### Mgmt node: IF LDAP attribute binds /home to /obs partition
 mkdir -p /obs
 mount --bind /home /obs # or ln -sf /home /obs
+exportfs -rav
 
 for IP in X.Y.Z.188 X.Y.Z.187; do   firewall-cmd --permanent     --add-rich-rule="rule family=ipv4 source address=$IP/32 port port=2049 protocol=tcp accept"; done
+``` 
+
+```bash
+# Other nodes
+apt install -y nfs-common
+
+firewall-cmd --add-port=2049/tcp --permanent
 
 ### /etc/fstab of compute node and ood frontal node
 X.Y.Z.189:/home /obs nfs4 rw,vers=4.0,hard,_netdev,nofail 0 0
+
+mount -a
 ```
 
 ### Network Hardening
@@ -100,14 +110,13 @@ systemctl start slurmctld
 
 #### SSSD config for LDAP
 
+See how to [generate the certificates for the Apache server](https://github.com/4nuit/Hacking/tree/master/hpc/sysadmin-install#certificates) first.
+
 ```bash
-sudo openssl req -x509 -newkey rsa:2048 -nodes -days 365 -keyout /etc/ssl/ood/ood.key -out /etc/ssl/ood/ood.crt -subj "/CN=front_vm.site.tld" -addext "subjectAltName=DNS:front_vm.site.tld"
+update-ca-certificates
 
-sudo cp /etc/ssl/ood/ood.crt /usr/local/share/ca-certificates/ood.crt
-sudo scp /etc/ssl/certs/ca-certificates.crt root@node:/etc/ssl/certs/ca-certificates.crt # + other nodes
-sudo update-ca-certificates # same
+# /etc/sssd/sssd.conf
 
-#### /etc/sssd/sssd.conf
 sudo scp /etc/sssd/sssd.conf root@node:/etc/sssd/sssd.conf # + other nodes
 systemctl enable --now sssd
 
@@ -124,7 +133,7 @@ getent passwd <LDAP REMOTE USER>
 firewall-cmd --add-port=6818/tcp --permanent
 systemctl start slurmd # + other nodes
 
-## /etc/slurm/cluster.d/slurm.conf
+## /etc/slurm/cluster.d/sl4nuiturm.conf
 #ClusterName=
 #ControlMachine=
 #SlurmUSer=
@@ -155,6 +164,7 @@ firewall-cmd --zone=public --add-port=5554/tcp --permanent
 
 chmod 755 /etc/ood/config
 
+apache2ctl configtest
 /opt/ood/ood-portal-generator/sbin/update_ood_portal
 systemctl restart ondemand-dex.service
 systemctl reload apache2
@@ -182,6 +192,37 @@ connectors:
 				nameAttr: cn
 				preferredUsernameAttr:uid
 				#filter: "(objectClass=posixAccount)"
+```
+
+#### Certificates
+
+- https://fr.wikibooks.org/wiki/Apache/HTTPS
+
+Here's an example with a self-signed certificate:
+
+```bash
+sudo openssl req -x509 -newkey rsa:2048 -nodes -days 365 -keyout /etc/ssl/ood/ood.key -out /etc/ssl/ood/ood.crt -subj "/CN=front_vm.site.tld" -addext "subjectAltName=DNS:front_vm.site.tld"
+
+sudo cp /etc/ssl/ood/ood.crt /usr/local/share/ca-certificates/ood.crt
+sudo scp /etc/ssl/certs/ca-certificates.crt root@node:/etc/ssl/certs/ca-certificates.crt # + other nodes
+sudo update-ca-certificates # same
+``` 
+
+Otherwise, use LetsEncrypt:
+
+```bash
+apt install ssl-cert certbot python3-certbot-apache
+mkdir -p /etc/apache2/ssl && /usr/sbin/make-ssl-cert /usr/share/ssl-cert/ssleay.cnf /etc/apache2/ssl/apache.pem
+
+vim /etc/apache2/sites-available/ood-portal.conf
+#<VirtualHost *:80>
+# ...
+# 	RewriteCond %{REQUEST_URI} !^/\.well-known/acme-challenge/
+# </VirtualHost>
+
+# Either using http or dns record key
+certbot certonly --apache -d <VM>.<site>.<tld>
+certbot certonly --manual --preferred-challenges dns -d <VM>.<site>.<tld>
 ```
 
 #### Apache Hardening
