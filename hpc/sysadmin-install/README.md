@@ -27,6 +27,15 @@ for IP in X.Y.Z.188 X.Y.Z.187; do   firewall-cmd --permanent     --add-rich-rule
 ``` 
 
 ```bash
+## Check mount point
+mountpoint /obs
+findmnt --mountpoint /obs
+
+## Check symlink
+ls -ld /obs
+```
+
+```bash
 # Other nodes
 apt install -y nfs-common
 
@@ -267,10 +276,10 @@ sacctmgr add <user> <user> account=<user> cluster=<cluster>
 ```bash
 sudo su
 echo -ne "export CLUSTER_ACCT=...\n" > /etc/profile.d/lmod.sh
-echo -ne "export LMOD_ROOT=/home/\$CLUSTER_ACCT/pkg/lmod/9.5\nsource \$LMOD_ROOT/init/bash\nexport MODULEPATH=/home/\$CLUSTER_ACCT/pkg/lmod/9.5/modulefiles:/home/\$CLUSTER_ACCT/spack/share/spack/lmod/linux-debian13-x86_64/Core\n\n" >> /etc/profile.d/lmod.sh
+echo -ne "export LMOD_ROOT=/obs/\$CLUSTER_ACCT/pkg/lmod/9.5\nsource \$LMOD_ROOT/init/bash\nexport MODULEPATH=/obs/\$CLUSTER_ACCT/pkg/lmod/9.5/modulefiles:/obs/\$CLUSTER_ACCT/spack/share/spack/lmod/linux-debian13-x86_64/Core\n\n" >> /etc/profile.d/lmod.sh
 chmod 644 /etc/profile.d/lmod.sh
 
-echo -ne ". /home/\$CLUSTER_ACCT/spack/share/spack/setup-env.sh" > /etc/profile.d/spack.sh
+echo -ne ". /obs/\$CLUSTER_ACCT/spack/share/spack/setup-env.sh" > /etc/profile.d/spack.sh
 chmod 644 /etc/profile.d/spack.sh
 ```
 
@@ -279,8 +288,8 @@ spack install gcc
 spack config add modules:default:enable:[lmod]
 spack module lmod refresh -y 
 
-find /home/<CLUSTER_ACCT>/spack/share/spack/lmod -type f
-module use /home/<CLUSTER_ACCT>/spack/share/spack/lmod/linux-debian13-x86_64/Core
+find /obs/<CLUSTER_ACCT>/spack/share/spack/lmod -type f
+module use /obs/<CLUSTER_ACCT>/spack/share/spack/lmod/linux-debian13-x86_64/Core
 module avail gcc
 ```
 
