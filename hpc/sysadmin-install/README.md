@@ -9,6 +9,10 @@
 apt install -y make gcc binutils build-essential zlibg1-dev ldap-utils libbz2-dev libssl-dev pkgconf
 ```
 
+### Automatation
+
+- https://forge.puppet.com/modules/osc/openondemand/readme
+
 ## All nodes 
 
 ### NFS Client (+ Munge/Slurmd, SSSD)
@@ -70,9 +74,14 @@ firewall-cmd # add only necessary ports / zone & reload
 
 #### Slurm
 
+- https://wiki.fysik.dtu.dk/Niflheim_system/Slurm_database/
+- https://mariadb.com/docs/server/server-usage/backup-and-restore/mariadb-backup/mariadb-backup-overview
+
 ```bash
 apt install -y libmariadb-dev libmariadb-dev-compat
+
 ### Maria
+mariadb-secure-installation
 mariadb -u root
 # CREATE DATABASE IF NOT EXISTS slurm_acct_db;
 # CREATE DATABASE IF NOT EXISTS 'slurm'@localhost' IDENTIFIED BY '<PASS>;
