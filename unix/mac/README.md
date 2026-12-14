@@ -10,10 +10,17 @@
 - https://herrbischoff.com/code/me/awesome-macos-command-line
 
 ## Tools
+
 ### Launchers
 
 - https://www.raycast.com
 - https://tinycast.dev
+- https://ss64.com/mac/osascript.html
+
+```bash
+osascript -e 'tell app "System Events" to restart'
+```
+
 ### Containers & VMs
  
 - https://orbstack.dev/
