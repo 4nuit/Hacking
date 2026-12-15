@@ -16,10 +16,12 @@ apt install -y make gcc binutils build-essential zlibg1-dev ldap-utils libbz2-de
 ```bash
 # Puppet server
 ## name in metadata.json
-puppet module install osc-openondemand
-puppet module list --modulepath=puppet/modules
-# Local, for testing purposes
+puppet module install osc-openondemand --modulepath=~/puppet/modules
+vim ~/puppet/data/nodes/ondemand.cluster.site.tld
+
+## Local, for testing purposes
 sudo puppet apply --environment $USER --noop --debug
+
 
 # OOD server
 sudo puppet agent -vt --environment $USER
