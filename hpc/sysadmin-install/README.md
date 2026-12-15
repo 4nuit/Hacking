@@ -13,6 +13,19 @@ apt install -y make gcc binutils build-essential zlibg1-dev ldap-utils libbz2-de
 
 - https://forge.puppet.com/modules/osc/openondemand/readme
 
+```bash
+# Puppet server
+## name in metadata.json
+puppet module install osc-openondemand
+puppet module list --modulepath=puppet/modules
+# Local, for testing purposes
+sudo puppet apply --environment $USER --noop --debug
+
+# OOD server
+sudo puppet agent -vt --environment $USER
+```
+
+
 ## All nodes 
 
 ### NFS Client (+ Munge/Slurmd, SSSD)
@@ -128,11 +141,7 @@ systemctl start slurmctld
 
 #### SSSD config for LDAP
 
-See how to [generate the certificates for the Apache server](https://github.com/4nuit/Hacking/tree/master/hpc/sysadmin-install#certificates) first.
-
 ```bash
-update-ca-certificates
-
 # /etc/sssd/sssd.conf
 
 sudo scp /etc/sssd/sssd.conf root@node:/etc/sssd/sssd.conf # + other nodes
@@ -178,7 +187,6 @@ vim /etc/ood/config/ood_portal.yml
 ## FW for Apache + Dex
 firewall-cmd --zone=public --add-port=80/tcp --permanent
 firewall-cmd --zone=public --add-port=443/tcp --permanent
-firewall-cmd --zone=public --add-port=5554/tcp --permanent
 
 chmod 755 /etc/ood/config
 
@@ -190,8 +198,24 @@ systemctl reload apache2
 
 #### Dex (OpenID connect) + LDAP
 
+```bash
+## Create OIDC secret
+openssl rand -hex 32
+
+## Create certs
+sudo su
+mkdir -p /etc/ssl/ood
+openssl req -x509 -newkey rsa:2048 -nodes -days 365 -keyout /etc/ssl/ood/ood.key -out /etc/ssl/ood/ood.crt -subj "/CN=front_vm.site.tld" -addext "subjectAltName=DNS:front_vm.site.tld"
+```
+
 ```yml
 #### /etc/ood/config/ood_portal.yml
+servername: 'vm.site.tld'
+oidc_crypto_passphrase: 'SECRET'
+ssl:
+  - 'SSLCertificateFile "/etc/ssl/ood/ood.crt"'
+  - 'SSLCertificateKeyFile "/etc/ssl/ood/ood.key"'
+
 connectors:
 	- type: ldap
 	  id: ldap
