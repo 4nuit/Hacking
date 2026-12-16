@@ -16,17 +16,37 @@ apt install -y make gcc binutils build-essential zlibg1-dev ldap-utils libbz2-de
 ```bash
 # Puppet server
 ## name in metadata.json
-puppet module install osc-openondemand --modulepath=~/puppet/modules
-vim ~/puppet/data/nodes/ondemand.cluster.site.tld
+puppet module install osc-openondemand --modulepath=~/puppet/modules --debug
 
-## Local, for testing purposes
+vim ~/puppet/manifest/ondemand.pp
+## include class, describe provider for ldap (sssd)
+vim ~/puppet/data/nodes/ondemand.cluster.site.tld
+## use objects using hiera format
+
+# Local, for testing purposes
 sudo puppet apply --environment $USER --noop --debug
 
+puppet agent -vt --server ondemand.<cluster> --environment <USER>
 
 # OOD server
 sudo puppet agent -vt --environment $USER
 ```
 
+```bash
+# Debug
+puppet config print <environment|hiera_config|confdir|certname>
+
+## user || sudo
+puppet lookup sssd:domains_entries --environment $USER --node ondemand.<cluster> --explain
+```
+
+```bash
+# Commit changes from ~/puppet symlink
+sudo ln -s ~/puppet /etc/puppetlabs/code/environments/<USER>
+
+cd /etc/puppetlabs/code/environments/production
+sudo git pull $USER master
+```
 
 ## All nodes 
 

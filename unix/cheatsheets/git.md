@@ -54,3 +54,20 @@ git clone https://gitlab.example.com/group/project.git
 git pull
 git push
 ```
+
+## Keep changes before merging
+
+```bash
+git status
+git stash push -u -m "before pulling"
+git pull
+
+git stash list
+git stash show --stat --include-untracked 'stash@{0}'
+
+# Roll back
+git stash pop
+
+# Keep only stash
+git stash apply
+```
